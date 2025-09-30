@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LUXORA — Premium Shop (Single File)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0d10;--bg2:#10141a;--card:#0f1319;--text:#e8ecf3;--muted:#9aa4b2;--brand:#7c5cff;--accent:#00d1b2;--radius:14px;--hair:1px solid rgba(255,255,255,.06);
+    }
+    html[data-theme="light"]{ --bg:#f7f8fb; --bg2:#fff; --card:#fff; --text:#0d1117; --muted:#5b6676; --brand:#5a46ff; --accent:#02bfa7; --hair:1px solid rgba(10,15,20,.06); }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.45}
+    a{color:inherit}
+    .container{width:min(1100px,100% - 32px);margin:0 auto;padding:16px}
+    header{position:sticky;top:0;background:color-mix(in hsl,var(--bg) 70%, transparent);backdrop-filter:saturate(1.2) blur(8px);border-bottom:var(--hair);z-index:40}
+    .nav{display:flex;align-items:center;gap:12px;padding:14px 0}
+    .brand{font-weight:800;font-size:20px;background:linear-gradient(120deg,var(--brand),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .spacer{flex:1}
+    .chipbar{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{padding:8px 12px;border-radius:999px;border:var(--hair);background:transparent;cursor:pointer;color:var(--text)}
+    .chip.active{background:linear-gradient(120deg,var(--brand),var(--accent));color:white;border-color:transparent}
+    .btn{border:0;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:600;background:transparent;border:var(--hair);color:var(--text)}
+    .btn.primary{background:linear-gradient(120deg,var(--brand),var(--accent));color:white;border:none}
+    .hero{padding:26px 0;border-bottom:var(--hair)}
+    .hero h1{font-size:34px;margin:0 0 6px}
+    .muted{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:18px 0 40px}
+    .card{background:var(--card);border:var(--hair);border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+    .img{aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;background:#0e1216}
+    .img img{width:100%;height:100%;object-fit:cover;display:block}
+    .content{padding:12px}
+    .title{font-weight:700;margin:0 0 6px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+    .price{font-weight:800}
+    footer{border-top:var(--hair);padding:20px 0;color:var(--muted);text-align:center}
+    /* cart drawer style */
+    .cartModal{position:fixed;inset:0;display:flex;align-items:stretch;justify-content:flex-end;z-index:60;pointer-events:none}
+    .backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.45);opacity:0;transition:.2s;pointer-events:none}
+    .backdrop.show{opacity:1;pointer-events:auto}
+    .cart{width:min(420px,100%);max-width:420px;height:100%;background:var(--bg2);border-left:var(--hair);box-shadow:0 40px 60px rgba(0,0,0,.5);transform:translateX(110%);transition:.28s;display:flex;flex-direction:column;pointer-events:auto}
+    .cart.open{transform:translateX(0)}
+    .cartHead{padding:14px;border-bottom:var(--hair);display:flex;align-items:center;justify-content:space-between}
+    .cartBody{padding:12px;flex:1;overflow:auto}
+    .cartFoot{padding:12px;border-top:var(--hair)}
+    .line{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:10px;border-radius:10px;border:var(--hair);align-items:center;margin-bottom:10px;background:color-mix(in hsl,var(--card) 65%, transparent)}
+    .line img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    .qty{display:inline-flex;align-items:center;border:var(--hair);border-radius:10px;overflow:hidden}
+    .qty button{background:transparent;border:0;padding:6px 10px;color:var(--text);cursor:pointer}
+    /* checkout view (single-file) */
+    .page{display:none;padding:20px}
+    .page.active{display:block}
+    .summaryCard{background:var(--card);border:var(--hair);padding:16px;border-radius:12px}
+    .summaryRow{display:flex;justify-content:space-between;margin:12px 0}
+    .placeBtn{display:inline-block;padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(120deg,var(--brand),var(--accent));color:#fff;cursor:pointer}
+    @media(min-width:880px){ .nav .spacer{max-width:700px} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">LUXORA</div>
+
+      <nav class="spacer">
+        <div class="chipbar" id="chips">
+          <button class="chip active" data-cat="all">All</button>
+          <button class="chip" data-cat="tech">Tech</button>
+          <button class="chip" data-cat="lifestyle">Lifestyle</button>
+          <button class="chip" data-cat="apparel">Apparel</button>
+          <button class="chip" data-cat="home">Home</button>
+          <button class="chip" data-cat="travel">Travel</button>
+          <button class="chip" data-cat="kitchen">Kitchen</button>
+        </div>
+      </nav>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="openCart" class="btn">🛒 <span id="badge" class="muted">0</span></button>
+        <button id="theme" class="btn muted" title="Toggle theme">🌓</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Elevate your everyday.</h1>
+      <p class="muted">Curated essentials designed to look beautiful and work beautifully. Free shipping over $75.</p>
+      <div style="margin-top:12px">
+        <button class="btn primary" onclick="showPage('shop')">Shop now</button>
+        <button class="btn" id="seeTech">Explore Tech</button>
+      </div>
+    </section>
+
+    <!-- Shop Page -->
+    <section id="shop" class="page active">
+      <div class="grid" id="grid"><!-- products injected here --></div>
+    </section>
+
+    <!-- Checkout Page (single-file) -->
+    <section id="checkout" class="page">
+      <h2>Checkout</h2>
+      <div id="checkoutBody"></div>
+      <div class="summaryCard" style="margin-top:12px">
+        <div class="summaryRow"><span class="muted">Subtotal</span><strong id="coSubtotal">$0.00</strong></div>
+        <div class="summaryRow"><span class="muted">Shipping</span><span id="coShipping">$5.00</span></div>
+        <div class="summaryRow"><span class="muted">Taxes</span><span id="coTax">$0.00</span></div>
+        <div class="summaryRow" style="font-size:18px"><strong>Total</strong><strong id="coTotal">$0.00</strong></div>
+        <div style="margin-top:12px;text-align:right">
+          <button id="placeOrder" class="placeBtn">Place Order</button>
+        </div>
+      </div>
+    </section>
+
+    <footer style="margin-top:40px">
+      <div class="muted">© <span id="year"></span> LUXORA. Crafted with care.</div>
+    </footer>
+  </main>
+
+  <!-- Cart Drawer (in-page) -->
+  <div class="cartModal" aria-hidden="true">
+    <div id="backdrop" class="backdrop"></div>
+    <aside id="cart" class="cart" role="dialog" aria-label="Cart">
+      <div class="cartHead">
+        <strong>Your cart</strong>
+        <div>
+          <button id="clearCart" class="btn muted">Clear</button>
+          <button id="closeCart" class="btn muted">✕</button>
+        </div>
+      </div>
+      <div id="cartBody" class="cartBody"></div>
+      <div class="cartFoot">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span class="muted">Subtotal</span><strong id="subtotal">$0.00</strong>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="continueShopping" style="flex:1">Continue</button>
+          <button class="btn primary" id="checkoutBtn" style="flex:2">Checkout</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // Small utility
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const money = n => "$" + n.toFixed(2);
+
+    // PRODUCTS: 16 items — images use Unsplash query links (product-specific)
+    // NOTE: Unsplash source endpoint returns a relevant image for the given keywords.
+    // PRODUCTS: 16 items — IMAGES FIXED
+    // PRODUCTS: 16 items — IMAGES FIXED using Picsum.photos
+    // Picsum images are stable and guaranteed to load as placeholders.
+    // PRODUCTS: 16 items — IMAGES FIXED using a stable placeholder
+    // This uses a simple gray placeholder image that is guaranteed to load 
+    // and won't be blocked, ensuring the product grid appears correctly.
+// Replace your entire 'products' array with this code.
+// FINAL ATTEMPT: Guaranteed Image Load using internal Base64 URI.
+    // This ensures your product cards display an image, confirming the code structure works.
+    // PRODUCTS: 16 items — Using stable, high-quality Unsplash links.
+   // PRODUCTS: 16 items — These are direct, stable links to high-quality images.
+    // Replace your entire 'products' array with this code.
+
+// This uses a very simple, generic image hosted on a major platform (Google)
+// to bypass local security restrictions that are blocking other image sources.
+const products = [
+    {id:"p1", name:"Aurora Wireless Headphones", price:149.00, cat:"tech", rating:4.7, img:"https://avstore.in/cdn/shop/files/1.AVStore-Sonos-Ace-Front-Angled-View-Hero-Black.jpg?v=1725620870&width=2048"},
+    {id:"p2", name:"Breeze Smart Humidifier", price:89.00, cat:"home", rating:4.4, img:"https://xiaomistores.co.za/wp-content/uploads/2023/05/BHR6026EU_wr_05a.jpg"},
+    {id:"p3", name:"Serenity Soy Candle", price:24.00, cat:"lifestyle", rating:4.6, img:"https://baaag.in/wp-content/uploads/2025/05/Serenity-1-scaled.jpg"},
+    {id:"p4", name:"Minimalist Desk Lamp", price:69.00, cat:"home", rating:4.5, img:"https://m.media-amazon.com/images/I/61H49SeYn3L._UF894,1000_QL80_.jpg"},
+    {id:"p5", name:"Knit Hoodie", price:79.00, cat:"apparel", rating:4.3, img:"https://media.landmarkshops.in/cdn-cgi/image/h=831,w=615,q=85,fit=cover/max-new/1000014389536-Green-GREEN-1000014389536_02-2100.jpg"},
+    {id:"p6", name:"Fitness Tracker", price:129.00, cat:"tech", rating:4.2, img:"https://cdn.mos.cms.futurecdn.net/Pk5ydxYo6ty2Q4SX9vznP6.jpg"},
+    {id:"p7", name:"Evergreen Ceramic Mug", price:18.00, cat:"lifestyle", rating:4.8, img:"https://ephraimpottery.com/wp-content/uploads/2025/04/NF520MA_EvergreenJumboMug_forweb_P.jpg"},
+    {id:"p8", name:"Cascade Bluetooth Speaker", price:99.00, cat:"tech", rating:4.5, img:"https://www.boat-lifestyle.com/cdn/shop/files/STONE350PRO_Blue_07_1500x.jpg?v=1720589782"},
+    {id:"p9", name:"Noir Leather Wallet", price:55.00, cat:"lifestyle", rating:4.4, img:"https://urbanforest.co.in/cdn/shop/files/A7402041.jpg?v=1733571068"},
+    {id:"p10", name:"Apex Pro Smartphone", price:999.00, cat:"tech", rating:4.8, img:"https://5.imimg.com/data5/ECOM/Default/2024/7/439128150/JO/EO/LD/141264671/h9b6fd5c1e98a4bd2b1dfe25a11d89b67p-500x500.webp"},
+    {id:"p11", name:"ZenBook Ultra Laptop", price:1299.00, cat:"tech", rating:4.6, img:"https://cdn.mos.cms.futurecdn.net/FUi2wwNdyFSwShZZ7LaqWf.jpg"},
+    {id:"p12", name:"TrailRunner 3 Shoes", price:119.00, cat:"apparel", rating:4.5, img:"https://www.asics.co.in/media/catalog/product/1/2/1202a400_022_sb_fr_glb-2.jpg"},
+    {id:"p13", name:"Orbit Smartwatch", price:249.00, cat:"tech", rating:4.3, img:"https://cdn.mos.cms.futurecdn.net/oPu2LTZPfmH8Dvo4SMew8n.jpg"},
+    {id:"p14", name:"Voyager Travel Backpack", price:89.00, cat:"travel", rating:4.6, img:"https://m.media-amazon.com/images/I/91qVLIj62WL._UY1100_.jpg"},
+    {id:"p15", name:"BrewMaster Coffee Maker", price:179.00, cat:"kitchen", rating:4.7, img:"https://ankurelectricals.com/cdn/shop/files/1_c2102e8f-7e92-4984-a0ca-e43206a3ade4_1024x1024.png?v=1730550776"},
+    {id:"p16", name:"Sungaze Polarized Sunglasses", price:69.00, cat:"apparel", rating:4.4, img:"https://shadyrays.com/cdn/shop/files/slide2_1024x700.png?v=1748900031"},
+];
+    // fallback image (if any fail)
+    const fallback = "https://via.placeholder.com/800?text=No+Image";
+
+    // Render functions
+    const grid = $("#grid");
+    function productCardHTML(p){
+      return `
+        <article class="card" data-id="${p.id}" data-cat="${p.cat}">
+          <div class="img"><img src="${p.img}" alt="${p.name}" onerror="this.onerror=null;this.src='${fallback}'"></div>
+          <div class="content">
+            <h3 class="title">${p.name}</h3>
+            <div class="muted">${p.cat[0].toUpperCase()+p.cat.slice(1)} • <span style="color:#ffcf5d">★ ${p.rating}</span></div>
+            <div class="row">
+              <div class="price">${money(p.price)}</div>
+              <div style="display:flex;gap:8px">
+                <button class="btn" data-view="${p.id}">View</button>
+                <button class="btn primary add" data-id="${p.id}">Add to cart</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function render(list){
+      grid.innerHTML = list.map(productCardHTML).join("");
+    }
+
+    // Initial render: all products
+    render(products);
+
+    // Filter chips
+    let currentCat = "all";
+    $("#chips").addEventListener("click", e=>{
+      const c = e.target.closest(".chip");
+      if(!c) return;
+      $$(".chip").forEach(x=>x.classList.remove("active"));
+      c.classList.add("active");
+      currentCat = c.dataset.cat;
+      const filtered = products.filter(p => currentCat === "all" || p.cat === currentCat);
+      render(filtered);
+      showPage('shop');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+
+    // Theme toggle (persist)
+    const root = document.documentElement;
+    function setTheme(t){ root.setAttribute("data-theme", t); localStorage.setItem("luxora_theme", t); }
+    const pref = localStorage.getItem("luxora_theme") || (matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light":"dark");
+    setTheme(pref);
+    $("#theme").addEventListener("click", ()=> setTheme(root.getAttribute("data-theme")==="light"?"dark":"light"));
+
+    // Simple single-file 'page router'
+    function showPage(id){
+      $$(".page").forEach(p=>p.classList.remove("active"));
+      $(`#${id}`).classList.add("active");
+      if(id === "checkout") renderCheckout();
+      window.scrollTo({top:0,behavior:'instant'});
+    }
+    // Hook shop button
+    $$("#grid"); // ensure element exists
+    document.getElementById('seeTech').addEventListener('click', ()=>{
+      $$(".chip").forEach(c=>c.classList.toggle('active', c.dataset.cat==="tech"));
+      currentCat = "tech";
+      render(products.filter(p => p.cat === "tech"));
+      showPage('shop');
+    });
+
+    // CART logic (localStorage)
+    const CART_KEY = "luxora_cart_v2";
+    let cart = JSON.parse(localStorage.getItem(CART_KEY) || "{}"); // {id: qty}
+    const find = id => products.find(p => p.id === id);
+
+    function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+    function cartCount(){ return Object.values(cart).reduce((a,b)=>a+b,0); }
+    function cartTotal(){ return Object.entries(cart).reduce((sum,[id,qty]) => {
+      const p = find(id); return sum + (p ? p.price*qty : 0);
+    }, 0); }
+
+    function updateBadge(){ $("#badge").textContent = cartCount(); $("#badge").classList.remove('muted'); if(!cartCount()) $("#badge").classList.add('muted'); }
+
+    function openCart(){ $("#cart").classList.add("open"); $("#backdrop").classList.add("show"); document.querySelector('.cartModal').style.pointerEvents = 'auto'; }
+    function closeCart(){ $("#cart").classList.remove("open"); $("#backdrop").classList.remove("show"); document.querySelector('.cartModal').style.pointerEvents = 'none'; }
+
+    // Render cart drawer
+    function renderCart(){
+      const body = $("#cartBody");
+      const entries = Object.entries(cart);
+      if(!entries.length){
+        body.innerHTML = `<div class="muted" style="padding:18px">Your cart is empty.</div>`;
+      } else {
+        body.innerHTML = entries.map(([id,qty]) => {
+          const p = find(id);
+          if(!p) return "";
+          return `
+            <div class="line" data-id="${id}">
+              <img src="${p.img}" alt="${p.name}" onerror="this.onerror=null;this.src='${fallback}'">
+              <div>
+                <div style="font-weight:700">${p.name}</div>
+                <div class="muted">${money(p.price)} • <button class="btn muted" data-remove="${id}">Remove</button></div>
+              </div>
+              <div style="text-align:right">
+                <div class="qty">
+                  <button data-dec="${id}">−</button>
+                  <div style="padding:0 8px">${qty}</div>
+                  <button data-inc="${id}">+</button>
+                </div>
+                <div style="font-weight:700;margin-top:6px">${money(p.price*qty)}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      $("#subtotal").textContent = money(cartTotal());
+      updateBadge();
+    }
+
+    // Event delegation for grid (Add to cart / View)
+    grid.addEventListener("click", e=>{
+      const addBtn = e.target.closest(".add");
+      const viewBtn = e.target.closest("[data-view]");
+      if(addBtn){
+        const id = addBtn.dataset.id;
+        cart[id] = (cart[id] || 0) + 1;
+        saveCart(); renderCart(); openCart();
+      } else if(viewBtn){
+        const id = viewBtn.dataset.view;
+        const p = find(id);
+        if(!p) return;
+        // quick single-item detail modal (simple alert for now)
+        alert(`${p.name}\n\nCategory: ${p.cat}\nPrice: ${money(p.price)}\nRating: ${p.rating}`);
+      }
+    });
+
+    // Cart body interactions (inc/dec/remove)
+    $("#cartBody").addEventListener("click", e=>{
+      const t = e.target;
+      if(t.dataset.inc){ const id = t.dataset.inc; cart[id] = (cart[id]||0) + 1; }
+      if(t.dataset.dec){ const id = t.dataset.dec; cart[id] = Math.max(0,(cart[id]||1)-1); if(cart[id]===0) delete cart[id]; }
+      if(t.dataset.remove){ const id = t.dataset.remove; delete cart[id]; }
+      saveCart(); renderCart();
+    });
+
+    // Cart controls
+    $("#openCart").addEventListener("click", ()=>{ renderCart(); openCart(); });
+    $("#closeCart").addEventListener("click", closeCart);
+    $("#backdrop").addEventListener("click", closeCart);
+    $("#clearCart").addEventListener("click", ()=>{ if(confirm("Clear cart?")){ cart={}; saveCart(); renderCart(); } });
+
+    $("#continueShopping").addEventListener("click", ()=>{ closeCart(); showPage('shop'); });
+    $("#checkoutBtn").addEventListener("click", ()=>{
+      if(!cartCount()){ alert("Your cart is empty."); return; }
+      saveCart(); closeCart(); showPage('checkout');
+    });
+
+    // Checkout rendering (single-file)
+    function renderCheckout(){
+      const cb = $("#checkoutBody");
+      cb.innerHTML = "";
+      const entries = Object.entries(cart);
+      if(!entries.length){ cb.innerHTML = `<div class="muted">No items to checkout.</div>`; updateCheckoutTotals(); return; }
+
+      cb.innerHTML = entries.map(([id,qty])=>{
+        const p = find(id);
+        if(!p) return "";
+        return `
+          <div class="summaryCard" style="margin-bottom:10px">
+            <div style="display:flex;gap:12px;align-items:center">
+              <img src="${p.img}" alt="${p.name}" style="width:90px;height:90px;object-fit:cover;border-radius:8px" onerror="this.onerror=null;this.src='${fallback}'">
+              <div style="flex:1">
+                <div style="font-weight:700">${p.name}</div>
+                <div class="muted">${p.cat} • Rating: ${p.rating}</div>
+                <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                  <button class="btn" data-dec-check="${id}">−</button>
+                  <div style="min-width:28px;text-align:center">${qty}</div>
+                  <button class="btn" data-inc-check="${id}">+</button>
+                </div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-weight:700">${money(p.price*qty)}</div>
+                <div class="muted">${money(p.price)} each</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      updateCheckoutTotals();
+    }
+
+    // Checkout qty controls (delegated)
+    $("#checkout").addEventListener("click", e=>{
+      const t = e.target;
+      if(t.dataset.incCheck || t.dataset['inc-check'] || t.dataset['inc-check']===undefined){ } // defensive
+      if(t.dataset.incCheck || t.dataset['inc-check'] || t.getAttribute('data-inc-check') !== null){
+        const id = t.dataset.incCheck || t.getAttribute('data-inc-check');
+        cart[id] = (cart[id]||0) + 1; saveCart(); renderCheckout(); renderCart();
+      }
+      if(t.dataset.decCheck || t.dataset['dec-check'] || t.getAttribute('data-dec-check') !== null){
+        const id = t.dataset.decCheck || t.getAttribute('data-dec-check');
+        cart[id] = Math.max(0,(cart[id]||1)-1); if(cart[id]===0) delete cart[id]; saveCart(); renderCheckout(); renderCart();
+      }
+    });
+
+    // Also support attribute names used above
+    document.getElementById('checkout').addEventListener('click', function(){ /* placeholder to avoid errors */ });
+
+    // Utility to update checkout totals
+    function updateCheckoutTotals(){
+      const subtotalEl = $("#coSubtotal"), shippingEl = $("#coShipping"), taxEl = $("#coTax"), totalEl = $("#coTotal");
+      const subtotal = cartTotal();
+      const shipping = subtotal > 75 || subtotal === 0 ? 0 : 5; // free shipping over $75
+      const tax = +(subtotal * 0.07).toFixed(2); // example 7% tax
+      const total = +(subtotal + shipping + tax).toFixed(2);
+      subtotalEl.textContent = money(subtotal);
+      shippingEl.textContent = money(shipping);
+      taxEl.textContent = money(tax);
+      totalEl.textContent = money(total);
+    }
+
+    // Place order (simple demo)
+    $("#placeOrder").addEventListener("click", ()=>{
+      if(!cartCount()){ alert("Your cart is empty."); showPage('shop'); return; }
+      const name = prompt("Enter your name for the order:", "");
+      if(name === null) return;
+      // Demo: show a confirmation and clear cart
+      alert(`Thanks ${name || ""}! Your order totaling ${$("#coTotal").textContent} has been placed 🎉`);
+      cart = {}; saveCart(); renderCart(); showPage('shop');
+    });
+
+    // Helpers for older dataset attributes (fine-grained click handling)
+    // We will also attach a delegated click listener to document for checkout inc/dec
+    document.addEventListener("click", (e)=>{
+      const inc = e.target.closest("[data-inc-check]") || e.target.closest("[data-inccheck]") || e.target.closest("[data-inc-check]");
+      if(inc){
+        const id = inc.getAttribute("data-inc-check") || inc.getAttribute("data-inccheck");
+        cart[id] = (cart[id]||0) + 1; saveCart(); renderCheckout(); renderCart(); return;
+      }
+      const dec = e.target.closest("[data-dec-check]") || e.target.closest("[data-deccheck]") || e.target.closest("[data-dec-check]");
+      if(dec){
+        const id = dec.getAttribute("data-dec-check") || dec.getAttribute("data-deccheck");
+        cart[id] = Math.max(0,(cart[id]||1)-1); if(cart[id]===0) delete cart[id]; saveCart(); renderCheckout(); renderCart(); return;
+      }
+    });
+
+    // Persist / init
+    updateBadge();
+    renderCart();
+    $("#year").textContent = new Date().getFullYear();
+
+    // Accessibility: hide cart pointer events initially
+    document.querySelector('.cartModal').style.pointerEvents = 'none';
+  </script>
+</body>
+</html>
